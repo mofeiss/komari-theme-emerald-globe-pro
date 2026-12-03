@@ -193,22 +193,28 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
                 v-if="appStore.nodeViewMode === 'card'"
                 v-model="appStore.showPingNetworkDetails"
               />
-              <Button
-                variant="outline" size="icon" aria-label="卡片视图"
-                class="h-11 w-11 border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md md:h-8 md:w-8"
-                :class="[pickSurfaceClass('bg-background hover:bg-background/95', 'bg-background/50 hover:bg-background/60 backdrop-blur-xs'), appStore.nodeViewMode === 'card' ? '!text-emerald-600 !bg-background' : '']"
-                @click="appStore.nodeViewMode = 'card'"
+              <div
+                class="flex h-11 overflow-hidden rounded-md shadow-[0_0_0_1px] shadow-card-outline md:h-8"
+                :class="pickSurfaceClass('bg-background/60', 'bg-background/50 backdrop-blur-xs')"
               >
-                <Icon icon="tabler:layout-grid" :width="14" :height="14" />
-              </Button>
-              <Button
-                variant="outline" size="icon" aria-label="列表视图"
-                class="h-11 w-11 border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md md:h-8 md:w-8"
-                :class="[pickSurfaceClass('bg-background hover:bg-background/95', 'bg-background/50 hover:bg-background/60 backdrop-blur-xs'), appStore.nodeViewMode === 'list' ? '!text-emerald-600 !bg-background' : '']"
-                @click="appStore.nodeViewMode = 'list'"
-              >
-                <Icon icon="tabler:table" :width="14" :height="14" />
-              </Button>
+                <Button
+                  variant="ghost" size="icon" aria-label="卡片视图"
+                  class="h-full w-11 rounded-none border-none shadow-none md:w-8"
+                  :class="appStore.nodeViewMode === 'card' ? '!bg-background !text-emerald-600' : 'text-muted-foreground hover:bg-background/60'"
+                  @click="appStore.nodeViewMode = 'card'"
+                >
+                  <Icon icon="tabler:layout-grid" :width="14" :height="14" />
+                </Button>
+                <span class="w-px self-stretch bg-border/50" aria-hidden="true" />
+                <Button
+                  variant="ghost" size="icon" aria-label="列表视图"
+                  class="h-full w-11 rounded-none border-none shadow-none md:w-8"
+                  :class="appStore.nodeViewMode === 'list' ? '!bg-background !text-emerald-600' : 'text-muted-foreground hover:bg-background/60'"
+                  @click="appStore.nodeViewMode = 'list'"
+                >
+                  <Icon icon="tabler:table" :width="14" :height="14" />
+                </Button>
+              </div>
               <div class="relative z-1 h-11 min-w-0 flex-1 basis-0 focus-within:basis-full md:h-8 md:w-8 md:flex-none md:basis-auto">
                 <div class="absolute inset-y-0 right-0 flex w-full justify-end">
                   <div class="relative h-full w-full max-w-[min(15rem,calc(100vw-2rem))] md:w-8 md:max-w-none md:focus-within:w-60">

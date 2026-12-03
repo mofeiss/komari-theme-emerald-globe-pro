@@ -9,7 +9,7 @@ describe('mobile toolbar and globe contract', () => {
     expect(homeViewSource).toContain('class="flex flex-col gap-2 md:flex-row md:items-start md:flex-nowrap"')
     expect(homeViewSource).toContain('class="w-full overflow-x-auto rounded-sm p-px md:w-auto md:pointer-events-auto"')
     expect(homeViewSource).toContain('class="search flex w-full flex-wrap items-center gap-2 pointer-events-auto md:ml-auto md:w-auto md:flex-nowrap"')
-    expect(homeViewSource).toContain('class="h-11 w-11 border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md md:h-8 md:w-8"')
+    expect(homeViewSource).toContain('class="flex h-11 overflow-hidden rounded-md shadow-[0_0_0_1px] shadow-card-outline md:h-8"')
   })
 
   it('keeps focused search expansion within the viewport', () => {

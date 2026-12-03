@@ -10,10 +10,11 @@ import { ProgressThin } from '@/components/ui/progress-thin'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
 import { useNodeFormatters } from '@/composables/useNodeFormatters'
 import { useAppStore } from '@/stores/app'
-import { formatDateTime, getStatus } from '@/utils/helper'
-import { formatOfflineTime, getCustomTags, getPriceTags, getRemainingTimeTagClass, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelpers'
+import { getStatus } from '@/utils/helper'
+import { formatOfflineTime, getCustomTags, getRemainingTimeTagClass, getTrafficUsed, getTrafficUsedPercentage, hasRegion, showTrafficProgress } from '@/utils/nodeHelpers'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getFlagSrc, getRegionDisplayName } from '@/utils/regionHelper'
+import { formatPriceWithCycle, getDaysUntilExpired, getExpireStatus } from '@/utils/tagHelper'
 
 interface ColumnConfig {
   key: string
@@ -39,10 +40,13 @@ const appStore = useAppStore()
 const { pickSurfaceClass } = useBackgroundSurface()
 const { formatBytes, formatBytesPerSecond, formatUptime } = useNodeFormatters()
 
-const columns: ColumnConfig[] = [
+const allColumns: ColumnConfig[] = [
   { key: 'status', label: '状态', width: '40px', sortable: true },
   { key: 'os', label: '系统', width: '40px', sortable: true },
   { key: 'name', label: '节点', width: 'minmax(160px, 1fr)', sortable: true },
+  { key: 'price', label: '价格', width: '88px', sortable: false },
+  { key: 'remaining-days', label: '剩余天数', width: '80px', sortable: false },
+  { key: 'uptime', label: '运行时长', width: '80px', sortable: false },
   { key: 'tags', label: '标签', width: 'minmax(180px, 1fr)', sortable: false },
   { key: 'cpu', label: 'CPU', width: '100px', sortable: true },
   { key: 'mem', label: '内存', width: '100px', sortable: true },
@@ -51,6 +55,24 @@ const columns: ColumnConfig[] = [
   { key: 'rate', label: '速率', width: '80px', sortable: true },
   { key: 'networks', label: '三网', width: '136px', sortable: false },
 ]
+
+const hasAnyTags = computed(() => props.nodes.some(node => getCustomTags(node).length > 0))
+const columns = computed(() => (hasAnyTags.value ? allColumns : allColumns.filter(column => column.key !== 'tags')))
+
+function getPriceText(node: NodeData) {
+  return formatPriceWithCycle(node.price ?? 0, node.billing_cycle, node.currency, appStore.lang)
+}
+
+function getRemainingDaysText(node: NodeData) {
+  if (!node.expired_at || getExpireStatus(node.expired_at) === 'long_term')
+    return appStore.lang === 'zh-CN' ? '长期' : 'Long-term'
+  const days = getDaysUntilExpired(node.expired_at)
+  return appStore.lang === 'zh-CN' ? `${days}天` : `${days}d`
+}
+
+function getUptimeText(node: NodeData) {
+  return node.online ? formatUptime(node.uptime ?? 0, 'day') : '—'
+}
 
 const sortKey = ref<string>('')
 const sortDir = ref<1 | -1>(1)
@@ -103,10 +125,10 @@ const sortedNodes = computed(() => {
   })
 })
 
-const columnKeys = computed(() => columns.map(c => c.key))
+const columnKeys = computed(() => columns.value.map(c => c.key))
 
 const gridStyle = computed(() => ({
-  gridTemplateColumns: columns.map(c => c.width).join(' '),
+  gridTemplateColumns: columns.value.map(c => c.width).join(' '),
 }))
 
 const offlineOverlayContentStyle = computed(() => {
@@ -143,11 +165,13 @@ function getRowTransitionStyle(index: number): Record<string, string> {
 
 <template>
   <div class="overflow-x-auto overflow-y-hidden min-w-0 p-1 -m-1">
-    <div class="min-w-fit w-full flex flex-col gap-1">
+    <div
+      class="min-w-fit w-full flex flex-col overflow-hidden rounded-lg shadow-[0_0_0_1px] shadow-card-outline"
+      :class="pickSurfaceClass('bg-background/60', 'bg-background/50 backdrop-blur-sm')"
+    >
       <!-- 表头 -->
       <div
-        class="grid gap-2 rounded-lg p-2 shadow-[0_0_4px,0_0_0_1px] shadow-card-outline"
-        :class="pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/60 backdrop-blur-sm')"
+        class="grid gap-2 border-b border-card-outline bg-muted/30 px-2 py-2"
         :style="gridStyle"
       >
         <div
@@ -166,13 +190,12 @@ function getRowTransitionStyle(index: number): Record<string, string> {
         :css="!appStore.disablePageAnimation"
         name="node-row-switch"
         tag="div"
-        class="flex flex-col gap-1"
+        class="flex flex-col"
       >
         <div
           v-for="(node, index) in sortedNodes"
           :key="getRowTransitionKey(node)"
-          class="relative flex h-16 cursor-pointer flex-col justify-center rounded-lg px-2 shadow-[0_0_4px,0_0_0_1px] shadow-card-outline transition-all bg-background/60 hover:bg-background hover:shadow-emerald-600/10"
-          :class="[pickSurfaceClass('', 'backdrop-blur-sm'), !node.online && '!shadow-red-600/10']"
+          class="relative flex h-16 cursor-pointer flex-col justify-center border-b border-card-outline px-2 transition-colors last:border-b-0 hover:bg-background/50"
           :style="getRowTransitionStyle(index)"
           @click="handleClick(node)"
         >
@@ -189,7 +212,7 @@ function getRowTransitionStyle(index: number): Record<string, string> {
               </div>
 
               <!-- 节点名称 -->
-              <div v-else-if="col.key === 'name'" class="space-y-0.5" :class="[!node.online && 'blur-sm opacity-30']">
+              <div v-else-if="col.key === 'name'" :class="[!node.online && 'blur-sm opacity-30']">
                 <div class="flex gap-1 items-center text-xs font-semibold">
                   <img
                     v-if="hasRegion(node.region)" :src="getFlagSrc(node.region)"
@@ -197,30 +220,21 @@ function getRowTransitionStyle(index: number): Record<string, string> {
                   >
                   <span class="truncate">{{ node.name }}</span>
                 </div>
-                <div class="flex flex-row text-[11px] text-muted-foreground/70">
-                  <DataTooltip
-                    v-if="node.online" :content="formatUptime(node.uptime ?? 0)" class="shrink-0" placement="right"
-                    content-class="whitespace-pre-wrap left-0 ml-0 w-max"
-                  >
-                    <span>
-                      {{ formatUptime(node.uptime ?? 0, 'day') }}
-                    </span>
-                  </DataTooltip>
-                  <DataTooltip
-                    v-if="getPriceTags(node, appStore.lang).length > 0" placement="left"
-                    :content="formatDateTime(node.expired_at, 'YYYY-MM-DD')"
-                    content-class="whitespace-nowrap right-0 mr-0"
-                  >
-                    <div class="truncate">
-                      <template v-for="(tag, tagIndex) in getPriceTags(node, appStore.lang)" :key="tagIndex">
-                        <span class="mx-1">·</span>
-                        <span :class="tag.highlight ? getRemainingTimeTagClass(node) : ''">
-                          {{ tag.text }}
-                        </span>
-                      </template>
-                    </div>
-                  </DataTooltip>
-                </div>
+              </div>
+
+              <!-- 价格 -->
+              <div v-else-if="col.key === 'price'" class="text-[11px] text-muted-foreground truncate">
+                {{ getPriceText(node) }}
+              </div>
+
+              <!-- 剩余天数 -->
+              <div v-else-if="col.key === 'remaining-days'" class="text-[11px] truncate" :class="getRemainingTimeTagClass(node)">
+                {{ getRemainingDaysText(node) }}
+              </div>
+
+              <!-- 运行时长 -->
+              <div v-else-if="col.key === 'uptime'" class="text-[11px] text-muted-foreground truncate">
+                {{ getUptimeText(node) }}
               </div>
 
               <!-- 标签 -->
@@ -367,7 +381,7 @@ function getRowTransitionStyle(index: number): Record<string, string> {
           </div>
 
           <div
-            v-if="!node.online" class="absolute inset-0 z-2 p-2 bg-background/10 rounded-lg flex items-center"
+            v-if="!node.online" class="absolute inset-0 z-2 p-2 bg-background/10 flex items-center"
             aria-hidden="true"
           >
             <div class="grid gap-2 items-center justify-center" :style="gridStyle">
