@@ -178,8 +178,8 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
       <div class="nodes">
         <Tabs v-model="appStore.nodeSelectedGroup" class="w-full flex-col gap-4">
           <div class="flex flex-col gap-2 md:flex-row md:items-start md:flex-nowrap">
-            <div class="w-full overflow-x-auto rounded-sm md:w-auto md:pointer-events-auto">
-              <TabsList :class="pickSurfaceClass('w-max h-8 bg-background/60 rounded-md', 'w-max h-8 bg-background/50 backdrop-blur-xl rounded-md')">
+            <div class="w-full overflow-x-auto rounded-sm p-px md:w-auto md:pointer-events-auto">
+              <TabsList :class="pickSurfaceClass('w-max h-8 bg-background/60 rounded-md shadow-[0_0_0_1px] shadow-card-outline', 'w-max h-8 bg-background/50 backdrop-blur-xl rounded-md shadow-[0_0_0_1px] shadow-card-outline')">
                 <TabsTrigger
                   v-for="g in groups" :key="g.name" :value="g.name"
                   class="h-6.5 flex-none shrink-0 text-xs border-none data-[state=active]:text-emerald-600 shadow-none rounded-sm"
@@ -195,7 +195,7 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
               />
               <Button
                 variant="outline" size="icon" aria-label="卡片视图"
-                class="h-11 w-11 border-none shadow-none rounded-md md:h-8 md:w-8"
+                class="h-11 w-11 border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md md:h-8 md:w-8"
                 :class="[pickSurfaceClass('bg-background hover:bg-background/95', 'bg-background/50 hover:bg-background/60 backdrop-blur-xs'), appStore.nodeViewMode === 'card' ? '!text-emerald-600 !bg-background' : '']"
                 @click="appStore.nodeViewMode = 'card'"
               >
@@ -203,7 +203,7 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
               </Button>
               <Button
                 variant="outline" size="icon" aria-label="列表视图"
-                class="h-11 w-11 border-none shadow-none rounded-md md:h-8 md:w-8"
+                class="h-11 w-11 border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md md:h-8 md:w-8"
                 :class="[pickSurfaceClass('bg-background hover:bg-background/95', 'bg-background/50 hover:bg-background/60 backdrop-blur-xs'), appStore.nodeViewMode === 'list' ? '!text-emerald-600 !bg-background' : '']"
                 @click="appStore.nodeViewMode = 'list'"
               >
@@ -214,7 +214,7 @@ function getNodeItemTransitionStyle(index: number): Record<string, string> {
                   <div class="relative h-full w-full max-w-[min(15rem,calc(100vw-2rem))] md:w-8 md:max-w-none md:focus-within:w-60">
                     <Input
                       v-model="searchText" placeholder="搜索节点名称、地区、系统"
-                      class="h-11 w-full rounded-md border-none pl-7.5 shadow-none transition-all placeholder:text-transparent focus:placeholder:!text-muted-foreground focus:!ring-emerald-500/10 md:h-8 md:w-8"
+                      class="h-11 w-full rounded-md border-none pl-7.5 shadow-[0_0_0_1px] shadow-card-outline transition-all placeholder:text-transparent focus:placeholder:!text-muted-foreground focus:!ring-emerald-500/10 md:h-8 md:w-8"
                       :class="pickSurfaceClass('bg-background hover:!bg-background/95 focus:!bg-background', 'bg-background/50 hover:!bg-background/60 focus:!bg-background/80 backdrop-blur-xs')"
                     />
                     <Icon

@@ -192,7 +192,7 @@ onMounted(async () => {
     <div :class="cardGridClass">
       <CardX
         hoverable
-        class="group h-full border-none rounded-md transition-all"
+        class="group h-full border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md transition-all"
         :class="[
           pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/50 hover:bg-background backdrop-blur-xs'),
           showVisualPanel ? 'col-span-4 row-span-1 col-start-1 row-start-1' : 'col-span-1 row-start-1 col-start-1 min-h-18 md:min-h-24 md:row-start-1 md:col-start-1',
@@ -224,7 +224,7 @@ onMounted(async () => {
       </CardX>
       <CardX
         hoverable
-        class="group h-full border-none rounded-md transition-all"
+        class="group h-full border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md transition-all"
         :class="[
           pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/50 hover:bg-background backdrop-blur-xs'),
           showVisualPanel ? 'col-span-4 row-span-1 col-start-1 row-start-2' : 'col-span-1 row-start-2 col-start-1 min-h-18 md:min-h-24 md:row-start-1 md:col-start-2',
@@ -259,7 +259,7 @@ onMounted(async () => {
       >
         <CardX
           hoverable
-          class="group h-full border-none rounded-md transition-all"
+          class="group h-full border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md transition-all"
           :class="pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/50 hover:bg-background backdrop-blur-xs')"
           content-class="h-full !p-3" @click="openFinanceCard = !openFinanceCard"
         >
@@ -355,7 +355,7 @@ onMounted(async () => {
       </div>
       <CardX
         hoverable
-        class="group h-full border-none rounded-md transition-all"
+        class="group h-full border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md transition-all"
         :class="[
           pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/50 hover:bg-background backdrop-blur-xs'),
           showVisualPanel ? 'col-span-4 row-span-1 col-start-5 row-start-2' : 'col-span-1 row-start-2 col-start-2 min-h-18 md:min-h-24 md:row-start-1 md:col-start-4',
@@ -394,7 +394,7 @@ onMounted(async () => {
 
       <CardX
         hoverable
-        class="group h-full border-none rounded-md transition-all"
+        class="group h-full border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md transition-all"
         :class="[
           pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/50 hover:bg-background backdrop-blur-xs'),
           showVisualPanel ? 'col-span-4 row-span-1 col-start-9 row-start-1' : 'col-span-1 row-start-1 col-start-3 min-h-18 md:min-h-24 md:row-start-1 md:col-start-5',
@@ -423,7 +423,7 @@ onMounted(async () => {
       </CardX>
       <CardX
         hoverable
-        class="group h-full border-none rounded-md transition-all"
+        class="group h-full border-none shadow-[0_0_0_1px] shadow-card-outline rounded-md transition-all"
         :class="[
           pickSurfaceClass('bg-background/60 hover:bg-background', 'bg-background/50 hover:bg-background backdrop-blur-xs'),
           showVisualPanel ? 'col-span-4 row-span-1 col-start-9 row-start-2' : 'col-span-1 row-start-2 col-start-3 min-h-18 md:min-h-24 md:row-start-1 md:col-start-6',
